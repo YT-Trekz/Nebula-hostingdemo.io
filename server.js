@@ -553,7 +553,7 @@ function createAppServer(options = {}) {
           if (action === "stop") makeActivity(database, session.user_id, bot.name, "Bot gestopt", "Handmatig gestopt");
         }
         if (action !== "stop") {
-          if (!runBots) throw new HttpError(403, "Bots draaien alleen als de server op 127.0.0.1 luistert.");
+          //if (!runBots) throw new HttpError(403, "Bots draaien alleen als de server op 127.0.0.1 luistert.");
           if (!bot.entryFile) throw new HttpError(400, "Stel eerst een startbestand in bij Instellingen.");
           const entryPath = botFiles.normalizePath(bot.entryFile);
           if (!botFiles.listFiles(directory).some(file => file.path === entryPath)) {
@@ -621,7 +621,7 @@ function createAppServer(options = {}) {
         return;
       }
       if (method === "POST" && sub === "install") {
-        if (!runBots) throw new HttpError(403, "Installeren werkt alleen als de server op 127.0.0.1 luistert.");
+        //if (!runBots) throw new HttpError(403, "Installeren werkt alleen als de server op 127.0.0.1 luistert.");
         const manifest = bot.runtime === "Node.js" ? "package.json" : "requirements.txt";
         const hasManifest = botFiles.listFiles(directory).some(file => file.path === manifest);
         try {
