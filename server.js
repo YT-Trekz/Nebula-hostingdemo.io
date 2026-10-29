@@ -1,5 +1,9 @@
 "use strict";
 
+const express = require('express')
+const app = express()
+const port = process.env.PORT || 4000 
+
 const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -815,28 +819,28 @@ function createAppServer(options = {}) {
 // Bijvoorbeeld: const { createAppServer } = require('./path/to/server');
 
 if (require.main === module) {
-  // Render deelt automatisch een poort uit via process.env.PORT (vaak 10000)
   const port = Number.parseInt(process.env.PORT || "3000", 10);
-  
-  // OPLOSSING VOOR JOUW FOUTMELDING:
-  // Als we op Render draaien, dwingen we de host naar 0.0.0.0. Op jouw pc blijft het 127.0.0.1.
-  const host = process.env.HOST || (process.env.RENDER ? "0.0.0.0" : "127.0.0.1");
-  
+  const host = process.env.HOST || "127.0.0.1";
   const loopback = ["127.0.0.1", "::1", "localhost"].includes(host);
   const server = createAppServer({ databasePath: process.env.DATABASE_PATH, runBots: loopback });
-  
   server.listen(port, host, () => {
     console.log(`Nebula draait op http://${host}:${port}`);
     console.log(loopback
       ? "Let op: bots draaien echt op deze pc, zonder sandbox, met jouw gebruikersrechten."
       : "Bots starten is uitgeschakeld omdat de server niet op localhost luistert.");
   });
-  
   for (const signal of ["SIGINT", "SIGTERM"]) {
     process.on(signal, () => server.close(() => process.exit(0)));
   }
 }
 
+app.get('/', (req, res) => {
+  res.send('Hello World!')
+})
+
+app.listen(port, () => {
+  console.log(`Example app listening on port ${port}`)
+})
 
 
 module.exports = { createAppServer };
