@@ -811,10 +811,15 @@ function createAppServer(options = {}) {
   return server;
 }
 
+// Zorg ervoor dat je eventuele andere imports (zoals createAppServer) bovenaan laat staan!
+// Bijvoorbeeld: const { createAppServer } = require('./path/to/server');
+
 if (require.main === module) {
+  // Render deelt automatisch een poort uit via process.env.PORT (vaak 10000)
   const port = Number.parseInt(process.env.PORT || "3000", 10);
   
-  // AANPASSING: Luistert op Render automatisch naar 0.0.0.0, en op jouw pc naar 127.0.0.1
+  // OPLOSSING VOOR JOUW FOUTMELDING:
+  // Als we op Render draaien, dwingen we de host naar 0.0.0.0. Op jouw pc blijft het 127.0.0.1.
   const host = process.env.HOST || (process.env.RENDER ? "0.0.0.0" : "127.0.0.1");
   
   const loopback = ["127.0.0.1", "::1", "localhost"].includes(host);
@@ -831,6 +836,7 @@ if (require.main === module) {
     process.on(signal, () => server.close(() => process.exit(0)));
   }
 }
+
 
 
 module.exports = { createAppServer };
