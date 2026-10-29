@@ -818,21 +818,42 @@ function createAppServer(options = {}) {
 // Zorg ervoor dat je eventuele andere imports (zoals createAppServer) bovenaan laat staan!
 // Bijvoorbeeld: const { createAppServer } = require('./path/to/server');
 
+// Laat je imports (zoals createAppServer) hier netjes bovenaan staan!
+// Bijvoorbeeld: const { createAppServer } = require('./path/to/server');
+
 if (require.main === module) {
   const port = Number.parseInt(process.env.PORT || "3000", 10);
-  const host = process.env.HOST || "127.0.0.1";
+  
+  // Render vereist ALTIJD 0.0.0.0 om poorten te scannen. We dwingen dit hier af voor de server.
+  const host = process.env.RENDER ? "0.0.0.0" : (process.env.HOST || "127.0.0.1");
   const loopback = ["127.0.0.1", "::1", "localhost"].includes(host);
+  
   const server = createAppServer({ databasePath: process.env.DATABASE_PATH, runBots: loopback });
-  server.listen(port, host, () => {
-    console.log(`Nebula draait op http://${host}:${port}`);
-    console.log(loopback
-      ? "Let op: bots draaien echt op deze pc, zonder sandbox, met jouw gebruikersrechten."
-      : "Bots starten is uitgeschakeld omdat de server niet op localhost luistert.");
-  });
+
+  // CONTROLE: Als de server stiekem al luistert (omdat createAppServer al .listen() aanroept),
+  // dan gaan we hem niet nóg een keer proberen te starten om EADDRINUSE te voorkomen.
+  if (server && typeof server.listening === 'boolean' && server.listening) {
+    console.log(`Nebula draait al via interne configuratie op poort ${port}`);
+  } else if (server && typeof server.listen === 'function') {
+    server.listen(port, host, () => {
+      console.log(`Nebula handmatig gestart op http://${host}:${port}`);
+      console.log(loopback
+        ? "Let op: bots draaien echt op deze pc, zonder sandbox, met jouw gebruikersrechten."
+        : "Bots starten is uitgeschakeld omdat de server niet op localhost luistert.");
+    });
+  }
+
   for (const signal of ["SIGINT", "SIGTERM"]) {
-    process.on(signal, () => server.close(() => process.exit(0)));
+    process.on(signal, () => {
+      if (server && typeof server.close === 'function') {
+        server.close(() => process.exit(0));
+      } else {
+        process.exit(0);
+      }
+    });
   }
 }
+
 
 app.get('/', (req, res) => {
   res.send('Hello World!')
