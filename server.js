@@ -813,18 +813,24 @@ function createAppServer(options = {}) {
 
 if (require.main === module) {
   const port = Number.parseInt(process.env.PORT || "3000", 10);
-  const host = process.env.HOST || "127.0.0.1";
+  
+  // AANPASSING: Luistert op Render automatisch naar 0.0.0.0, en op jouw pc naar 127.0.0.1
+  const host = process.env.HOST || (process.env.RENDER ? "0.0.0.0" : "127.0.0.1");
+  
   const loopback = ["127.0.0.1", "::1", "localhost"].includes(host);
   const server = createAppServer({ databasePath: process.env.DATABASE_PATH, runBots: loopback });
+  
   server.listen(port, host, () => {
     console.log(`Nebula draait op http://${host}:${port}`);
     console.log(loopback
       ? "Let op: bots draaien echt op deze pc, zonder sandbox, met jouw gebruikersrechten."
       : "Bots starten is uitgeschakeld omdat de server niet op localhost luistert.");
   });
+  
   for (const signal of ["SIGINT", "SIGTERM"]) {
     process.on(signal, () => server.close(() => process.exit(0)));
   }
 }
+
 
 module.exports = { createAppServer };
