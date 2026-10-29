@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0c12">
+  <title>Inloggen — Nebula</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { color-scheme: dark; --bg:#0b0c12; --line:rgba(255,255,255,.09); --muted:#898b9c; --text:#f3f3f8; --purple:#9c7bff; }
+    * { box-sizing:border-box; }
+    body { display:grid; min-width:320px; min-height:100vh; margin:0; place-items:center; padding:25px; background:radial-gradient(ellipse at 50% 0%,rgba(115,75,225,.18),transparent 34rem),var(--bg); color:var(--text); font:14px "DM Sans",sans-serif; }
+    button,input { font:inherit; }
+    .shell { width:min(100%,430px); }
+    .brand { display:flex; justify-content:center; align-items:center; gap:11px; margin-bottom:28px; color:var(--text); font:700 22px "Space Grotesk",sans-serif; letter-spacing:-.8px; text-decoration:none; }
+    .brand-mark { display:grid; width:36px; height:36px; place-items:center; border:1px solid rgba(183,157,255,.35); border-radius:11px; background:linear-gradient(145deg,#9d7cff,#6543c5); box-shadow:0 5px 20px rgba(135,98,255,.25); }
+    .brand-mark svg { width:20px; }
+    .card { padding:32px; border:1px solid var(--line); border-radius:16px; background:rgba(18,19,28,.94); box-shadow:0 28px 90px rgba(0,0,0,.38); }
+    h1 { margin:0 0 7px; font:600 24px "Space Grotesk",sans-serif; letter-spacing:-.8px; text-align:center; }
+    .intro { margin:0 0 25px; color:var(--muted); font-size:12px; line-height:1.6; text-align:center; }
+    .field { display:grid; gap:7px; margin-top:15px; }
+    label { color:#c5c6d1; font-size:11px; font-weight:600; }
+    input { width:100%; height:43px; padding:0 12px; outline:0; border:1px solid var(--line); border-radius:8px; background:#0f1017; color:var(--text); font-size:12px; }
+    input:focus { border-color:rgba(156,123,255,.75); box-shadow:0 0 0 3px rgba(156,123,255,.12); }
+    .hint { color:#777a8b; font-size:10px; line-height:1.5; }
+    .error { display:none; margin:15px 0 0; padding:10px 12px; border:1px solid rgba(255,122,139,.2); border-radius:8px; background:rgba(255,90,112,.08); color:#ffabb7; font-size:11px; line-height:1.5; }
+    .error.show { display:block; }
+    .submit { display:flex; width:100%; height:42px; align-items:center; justify-content:center; gap:8px; margin-top:21px; border:1px solid rgba(194,174,255,.2); border-radius:9px; background:linear-gradient(130deg,#9d7cff,#7959e3); box-shadow:0 5px 17px rgba(113,77,216,.2); color:#fff; font-weight:600; cursor:pointer; transition:filter .18s ease; }
+    .submit:hover { filter:brightness(1.08); }
+    .submit:disabled { cursor:wait; opacity:.65; }
+    .switch { margin:18px 0 0; color:var(--muted); font-size:11px; text-align:center; }
+    .switch button { padding:0; border:0; background:transparent; color:#c2adff; font-size:inherit; cursor:pointer; }
+    .switch button:hover { color:#ddd2ff; }
+    .note { display:flex; gap:9px; margin-top:20px; padding:11px; border:1px solid rgba(156,123,255,.1); border-radius:9px; background:rgba(156,123,255,.06); color:#aaa4c0; font-size:10px; line-height:1.5; }
+    .note svg { width:15px; height:15px; flex:0 0 auto; stroke:#b7a2ff; }
+    .footer { margin-top:17px; color:#686b7b; font-size:10px; text-align:center; }
+    [hidden] { display:none !important; }
+    @media(max-width:480px) { .card { padding:25px 20px; } body { padding:18px; } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <a class="brand" href="/">
+      <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 16.5 12 4l7 12.5M8 12h8M7 20h10" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      nebula
+    </a>
+    <section class="card" aria-labelledby="form-title">
+      <h1 id="form-title">Welkom terug</h1>
+      <p class="intro" id="form-intro">Log in op je account om verder te gaan.</p>
+      <form id="auth-form">
+        <div class="field">
+          <label for="email">E-mailadres</label>
+          <input id="email" name="email" type="email" autocomplete="email" placeholder="jij@voorbeeld.nl" maxlength="254" required>
+        </div>
+        <div class="field">
+          <label for="password">Wachtwoord</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Je wachtwoord" minlength="12" maxlength="128" required>
+          <span class="hint" id="password-hint" hidden>Gebruik minimaal 12 tekens.</span>
+        </div>
+        <div class="field" id="confirm-field" hidden>
+          <label for="confirm-password">Bevestig wachtwoord</label>
+          <input id="confirm-password" name="confirmPassword" type="password" autocomplete="new-password" placeholder="Herhaal je wachtwoord" minlength="12" maxlength="128">
+        </div>
+        <p class="error" id="error-message" role="alert" aria-live="polite"></p>
+        <button class="submit" id="submit-button" type="submit">Inloggen</button>
+      </form>
+      <p class="switch"><span id="switch-copy">Nog geen account?</span> <button id="switch-mode" type="button">Account aanmaken</button></p>
+      <div class="note"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke-width="1.7"/><path d="M12 11v5m0-8h.01" stroke-width="1.7" stroke-linecap="round"/></svg><span>Lokaal gebruik: wachtwoorden worden gehasht opgeslagen. Bots draaien echt op deze pc, zonder sandbox.</span></div>
+    </section>
+    <p class="footer">Je gegevens blijven lokaal op deze computer.</p>
+  </main>
+  <script>
+    const form = document.getElementById("auth-form");
+    const errorMessage = document.getElementById("error-message");
+    const submitButton = document.getElementById("submit-button");
+    const confirmField = document.getElementById("confirm-field");
+    const confirmPassword = document.getElementById("confirm-password");
+    const passwordInput = document.getElementById("password");
+    let mode = "login";
+
+    async function checkSession() {
+      try {
+        const response = await fetch("/api/session", { credentials: "same-origin" });
+        const session = await response.json();
+        if (session.authenticated) window.location.replace("/");
+      } catch {
+        showError("De server is niet bereikbaar. Start de Nebula-server en probeer het opnieuw.");
+      }
+    }
+
+    function showError(message) {
+      errorMessage.textContent = message;
+      errorMessage.classList.add("show");
+    }
+
+    document.getElementById("switch-mode").addEventListener("click", () => {
+      mode = mode === "login" ? "register" : "login";
+      const registering = mode === "register";
+      document.getElementById("form-title").textContent = registering ? "Maak je account" : "Welkom terug";
+      document.getElementById("form-intro").textContent = registering
+        ? "Maak een account aan om je eigen bot-dashboard te gebruiken."
+        : "Log in op je account om verder te gaan.";
+      document.getElementById("switch-copy").textContent = registering ? "Heb je al een account?" : "Nog geen account?";
+      document.getElementById("switch-mode").textContent = registering ? "Inloggen" : "Account aanmaken";
+      submitButton.textContent = registering ? "Account aanmaken" : "Inloggen";
+      passwordInput.autocomplete = registering ? "new-password" : "current-password";
+      confirmPassword.required = registering;
+      confirmField.hidden = !registering;
+      document.getElementById("password-hint").hidden = !registering;
+      errorMessage.classList.remove("show");
+    });
+
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      errorMessage.classList.remove("show");
+      if (mode === "register" && passwordInput.value !== confirmPassword.value) {
+        showError("De wachtwoorden komen niet overeen.");
+        confirmPassword.focus();
+        return;
+      }
+      submitButton.disabled = true;
+      submitButton.textContent = mode === "register" ? "Account aanmaken…" : "Inloggen…";
+      try {
+        const response = await fetch(`/api/${mode}`, {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: document.getElementById("email").value,
+            password: passwordInput.value
+          })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Inloggen is niet gelukt.");
+        window.location.replace("/");
+      } catch (error) {
+        showError(error.message === "Failed to fetch"
+          ? "De server is niet bereikbaar. Start de Nebula-server en probeer het opnieuw."
+          : error.message);
+        submitButton.disabled = false;
+        submitButton.textContent = mode === "register" ? "Account aanmaken" : "Inloggen";
+      }
+    });
+
+    checkSession();
+  </script>
+</body>
+</html>
